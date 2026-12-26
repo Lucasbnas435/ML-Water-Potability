@@ -1,65 +1,119 @@
 # Water Potability - Machine Learning
-### [Autor: Lucas Barbosa Nascimento](https://github.com/Lucasbnas435)
+### [Author: Lucas Barbosa Nascimento](https://github.com/Lucasbnas435)
 
-O modelo de Machine Learning realiza classificação binária (binary classification), prevendo se determinada amostra de água é potável (1) ou não (0) com base em seus atributos.
+Binary classification that predicts whether a water sample is potable (1) or not (0) from nine water quality measurements. The project covers exploratory analysis, leakage-free modelling, evaluation with uncertainty estimates, and a command-line tool for new predictions.
+
+> **Educational use only.** There are strong signs that the data are synthetic, and the models misclassify about one third of the samples. Do not use them to decide whether water is safe to drink.
+
+## Key findings
+
+1. **The signal lies in spread and interactions, not in means.** Both classes have nearly identical averages, so linear correlation with the target is close to zero and plain logistic regression learns nothing.
+2. **Non-linear models reach a similar level.** Very different algorithms score between 0.68 and 0.71 of cross-validated ROC AUC, which suggests a limit set by the data rather than by the algorithm.
+3. **The selected model is an ensemble** with 68.0% accuracy in cross-validation and 67.1% on the test set, against 61.0% for always answering "not potable".
+
+## Results
+
+| Model | AUC (CV) | Accuracy (CV) | AUC (test) | Accuracy (test) | Test accuracy 95% CI |
+|---|---|---|---|---|---|
+| **Ensemble (selected)** | **0.706** | **0.680** | 0.666 | 0.671 | 0.636–0.706 |
+| ExtraTrees | 0.699 | 0.664 | 0.672 | 0.649 | 0.613–0.686 |
+| SVM (RBF) | 0.698 | 0.655 | 0.645 | 0.614 | 0.578–0.649 |
+| RandomForest | 0.693 | 0.677 | 0.663 | 0.672 | 0.637–0.707 |
+| Quadratic logistic | 0.684 | 0.666 | 0.668 | 0.657 | 0.622–0.692 |
+| QDA | 0.683 | 0.670 | 0.668 | 0.657 | 0.622–0.694 |
+| XGBoost | 0.676 | 0.663 | 0.636 | 0.645 | 0.610–0.678 |
+| Majority class | 0.500 | 0.610 | 0.500 | 0.610 | 0.575–0.646 |
+| Logistic regression | 0.481 | 0.610 | 0.548 | 0.610 | 0.575–0.646 |
+
+CV = repeated cross-validation on the training set. The ensemble was selected by cross-validated AUC, before looking at the test set. Its advantage is small and the test set does not confirm it: the intervals of the non-linear models overlap.
+
+![Cross-validated model comparison](src/docs/figures/cv_model_comparison.png)
+
+![ROC curve and confusion matrix on the test set](src/docs/figures/test_evaluation.png)
+
+## What the data show
+
+![Distributions by class](src/docs/figures/eda_distributions.png)
+
+The classes share the same centre but have different widths, mainly in `Sulfate`, `Hardness`, `ph` and `Chloramines`. Some correlations also switch sign between classes: `ph × Sulfate` goes from +0.24 (not potable) to −0.22 (potable).
+
+![Difference in correlation between classes](src/docs/figures/eda_interactions.png)
 
 ## Dataset
-Cada linha desse conjunto de dados representa uma amostra de água com propriedades específicas, contendo métricas de qualidade da água e uma avaliação relacionada à sua potabilidade, ou seja, sua adequeção para consumo humano.
 
-Colunas:
+Source: [Water Quality and Potability (Kaggle)](https://www.kaggle.com/datasets/uom190346a/water-quality-and-potability), with 3,276 samples, 61% of them not potable.
 
-- pH: O nível de pH da água
-- Hardness: Dureza da água, uma medida do seu teor mineral
-- Solids: Sólidos totais dissolvidos na amostra
-- Chloramines: Concentração de cloraminas na água
-- Sulfate: Concentração de sulfato na amostra
-- Conductivity: Condutividade elétrica da amostra
-- Organic_carbon: Teor de carbono orgânico na água
-- Trihalomethanes: Concentração de trihalometanos na água
-- Turbidity: Nível de turbidez, uma medida da clareza da água
-- Potability: Indica a potabilidade da água com valores 1 (potável) e 0 (não potável)
+| Column | Description | Missing |
+|---|---|---|
+| ph | pH level | 491 (15.0%) |
+| Hardness | Hardness, a measure of mineral content | 0 |
+| Solids | Total dissolved solids | 0 |
+| Chloramines | Chloramines concentration | 0 |
+| Sulfate | Sulfate concentration | 781 (23.8%) |
+| Conductivity | Electrical conductivity | 0 |
+| Organic_carbon | Organic carbon content | 0 |
+| Trihalomethanes | Trihalomethanes concentration | 162 (4.9%) |
+| Turbidity | Turbidity, a measure of clarity | 0 |
+| Potability | Target: 1 potable, 0 not potable | 0 |
 
-## Desenvolvimento do Projeto
-A aplicação foi desenvolvida em Python 3.10, utilizando [Jupyter Notebooks](https://jupyter.org/) hospedados e executados na plataforma [Google Colaboratory](https://colab.research.google.com/). Ademais, foram usadas as bibliotecas [Pandas](https://pandas.pydata.org/), [NumPy](https://numpy.org/), [Matplotlib](https://matplotlib.org/), [Seaborn](https://seaborn.pydata.org/), [Scikit-learn](https://scikit-learn.org/stable/), [XGBoost](https://xgboost.readthedocs.io/en/stable/) e [Joblib](https://joblib.readthedocs.io/en/stable/).
+## Getting started
 
-O notebook data_visualization.ipynb apresenta um trabalho completo de visualização dos dados, expondo estatísticas e gráficos diversos, aspectos essenciais para a realização da Análise Exploratória inicial.
+Tested with Python 3.13 on Windows. From the repository root:
 
-No notebook model_training.ipynb, é realizado o tratamento dos dados, preenchendo as entradas vazias, além da divisão do dataset entre parte de treinamento e parte de testes. Logo após, é feito o treinamento dos modelos com os algoritmos XGBoost e RandomForest. Por fim, tais modelos são exportados, permitindo seu compartilhamento e uso em outros locais.
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
 
-## Resultados
-Com o algoritmo XGBoost, alcançou-se uma acurácia de **67,53%**. Esse dado, a matriz de confusão e o classification report estão expostos logo abaixo:
+python src/tune.py                # hyperparameter search
+python src/train.py               # comparison, final test and saved models
+python -m pytest tests            # tests
+```
 
-![](https://github.com/Lucasbnas435/ML-Water-Potability/blob/master/src/docs/XGBoostResults.png?raw=true)
+On an 8-core laptop, the search and the training take about 5 minutes each. The results are versioned, so the notebooks can be opened without running the scripts. `tune.py` accepts `--models` to tune only some of the models.
 
-Com o algoritmo RandomForest, por sua vez, obteve-se uma acurácia de **69,51%**. Esse dado, a matriz de confusão e o classification report estão expostos logo abaixo:
+### Predicting new samples
 
-![](https://github.com/Lucasbnas435/ML-Water-Potability/blob/master/src/docs/RandomForestResults.png?raw=true)
+The CSV must contain the nine input columns; missing values are accepted.
 
-## Estrutura de Pastas
+```bash
+python src/predict.py samples.csv --model BestModel --threshold balanced
+```
+
+- `--model`: `BestModel` (ensemble), `RandomForestModel` or `XGBoostModel`.
+- `--threshold`: `default`, `balanced` or `high_precision`.
+
+The `.joblib` files require the scikit-learn version pinned in `requirements.txt` and should only be loaded from trusted sources.
+
+## Project structure
+
 ```
 .
 ├── README.md
-└── src
-    ├── dataset
-    │   └── water_potability.csv
-    ├── docs
-    │   ├── RandomForestResults.png
-    │   └── XGBoostResults.png
-    ├── models
-    │   ├── RandomForestModel.joblib
-    │   └── XGBoostModel.json
-    └── notebooks
-        ├── data_visualization.ipynb
-        └── training_notebook.ipynb
+├── requirements.txt
+├── src
+│   ├── dataset/water_potability.csv
+│   ├── docs
+│   │   ├── METHODOLOGY.md            # decisions, metrics and limitations
+│   │   └── figures/                  # charts generated by the notebooks
+│   ├── models
+│   │   ├── BestModel.joblib          # selected ensemble
+│   │   ├── RandomForestModel.joblib
+│   │   └── XGBoostModel.joblib
+│   ├── notebooks
+│   │   ├── data_visualization.ipynb  # 1. exploratory analysis
+│   │   └── training_notebook.ipynb   # 2. modelling and evaluation
+│   ├── results/                      # metrics and hyperparameters
+│   ├── water_potability/             # data, models, evaluation and plots
+│   ├── tune.py
+│   ├── train.py
+│   └── predict.py
+└── tests/test_pipeline.py
 ```
 
-## Fonte dos Dados
-https://www.kaggle.com/datasets/uom190346a/water-quality-and-potability
+See [METHODOLOGY.md](src/docs/METHODOLOGY.md) for the methodological details.
 
-## Contato
-Muito obrigado por acessar esse projeto!
-
-Vamos nos conectar?
+## Contact
 
 - GitHub: https://github.com/Lucasbnas435
 - LinkedIn: https://linkedin.com/in/lucasbnas

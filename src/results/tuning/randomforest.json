@@ -1,0 +1,11 @@
+{
+  "model": "RandomForest",
+  "n_iter": 25,
+  "cv_roc_auc": 0.6949950543285974,
+  "params": {
+    "imputer__add_indicator": true,
+    "model__class_weight": null,
+    "model__max_features": 9,
+    "model__min_samples_leaf": 2
+  }
+}

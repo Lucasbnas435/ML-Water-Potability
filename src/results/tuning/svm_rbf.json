@@ -1,0 +1,11 @@
+{
+  "model": "SVM (RBF)",
+  "n_iter": 25,
+  "cv_roc_auc": 0.7047081252745382,
+  "params": {
+    "imputer__add_indicator": false,
+    "model__C": 2.6353813937721156,
+    "model__class_weight": "balanced",
+    "model__gamma": 0.10829490041084239
+  }
+}

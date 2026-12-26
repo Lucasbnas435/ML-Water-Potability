@@ -1,0 +1,9 @@
+{
+  "model": "Quadratic logistic",
+  "n_iter": 25,
+  "cv_roc_auc": 0.6821503766609097,
+  "params": {
+    "imputer__add_indicator": false,
+    "model__alpha": 0.18205657658407254
+  }
+}

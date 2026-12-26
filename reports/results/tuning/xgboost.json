@@ -1,0 +1,16 @@
+{
+  "model": "XGBoost",
+  "n_iter": 25,
+  "cv_roc_auc": 0.6748579086329081,
+  "params": {
+    "imputer__add_indicator": true,
+    "model__colsample_bytree": 0.6668543055695109,
+    "model__gamma": 0.7143340896097039,
+    "model__learning_rate": 0.04475983459259064,
+    "model__max_depth": 7,
+    "model__min_child_weight": 2,
+    "model__n_estimators": 443,
+    "model__reg_lambda": 10.779361932748845,
+    "model__subsample": 0.6061695553391381
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "model": "ExtraTrees",
+  "n_iter": 25,
+  "cv_roc_auc": 0.7013604646499628,
+  "params": {
+    "imputer__add_indicator": false,
+    "model__class_weight": "balanced",
+    "model__max_features": 9,
+    "model__min_samples_leaf": 6
+  }
+}

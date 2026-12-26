@@ -144,4 +144,4 @@ The code is released under the [MIT License](LICENSE). The dataset is distribute
 
 - GitHub: https://github.com/Lucasbnas435
 - LinkedIn: https://linkedin.com/in/lucasbnas
-- E-mail: lucasbnas435@gmail.com
+- Kaggle: https://www.kaggle.com/lucasbnas

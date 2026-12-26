@@ -1,6 +1,6 @@
 """Classify samples from a CSV file with a saved model.
 
-Usage: python src/predict.py samples.csv [--model BestModel] [--threshold balanced]
+Usage: python -m water_potability.predict samples.csv [--model BestModel] [--threshold balanced]
 
 The CSV needs the 9 input columns; missing values are accepted.
 Educational use only: do NOT use it to decide whether water is safe to drink.
@@ -11,8 +11,8 @@ import sys
 import joblib
 import pandas as pd
 
-from water_potability.data import MODELS_DIR
-from water_potability.evaluation import scores
+from .data import MODELS_DIR
+from .evaluation import scores
 
 
 def predict(df, bundle, threshold="default"):

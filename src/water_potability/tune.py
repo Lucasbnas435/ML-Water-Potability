@@ -1,7 +1,7 @@
 """Hyperparameter search using ONLY the training set.
 
-Usage: python src/tune.py [--models "XGBoost" "RandomForest"] [--n-iter 25] [--jobs 3]
-Each model writes src/results/tuning/<model>.json, so several processes can run
+Usage: python -m water_potability.tune [--models "XGBoost" "RandomForest"] [--n-iter 25] [--jobs 3]
+Each model writes reports/results/tuning/<model>.json, so several processes can run
 in parallel.
 """
 import argparse
@@ -12,8 +12,8 @@ import time
 from joblib import parallel_backend
 from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
 
-from water_potability.data import RESULTS_DIR, SEED, load_data, split_data
-from water_potability.models import search_spaces
+from .data import RESULTS_DIR, SEED, load_data, split_data
+from .models import search_spaces
 
 
 def slug(name):

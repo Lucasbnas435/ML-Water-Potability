@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "water-potability"
+version = "1.0.0"
+description = "Water potability classification with a reproducible scikit-learn pipeline"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Lucas Barbosa Nascimento" }]
+dependencies = [
+    "joblib>=1.4",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    # Pinned: the saved models must be loaded with the versions that created them.
+    "scikit-learn==1.10.0",
+    "scipy>=1.11",
+    "xgboost==3.5.0",
+]
+
+[project.optional-dependencies]
+dev = ["jupyterlab", "nbconvert", "pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

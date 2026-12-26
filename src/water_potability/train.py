@@ -1,6 +1,6 @@
 """Compare the models, select the best by cross-validation and evaluate on the test set.
 
-Usage: python src/train.py [--jobs 4]      (run python src/tune.py first)
+Usage: python -m water_potability.train [--jobs 4]      (run python -m water_potability.tune first)
 
 Protocol (fixed before looking at the test set):
 1. comparison with repeated cross-validation, training set only;
@@ -20,14 +20,14 @@ from sklearn.model_selection import (
     RepeatedStratifiedKFold, StratifiedKFold, cross_validate,
 )
 
-from water_potability.data import (
+from .data import (
     FEATURES, MODELS_DIR, RESULTS_DIR, SEED, load_data, split_data,
 )
-from water_potability.evaluation import (
+from .evaluation import (
     SCORING, best_threshold, bootstrap_ci, default_threshold, metrics,
     out_of_fold_scores, scores, threshold_for_precision,
 )
-from water_potability.models import baseline_models, build_tuned, make_ensemble
+from .models import baseline_models, build_tuned, make_ensemble
 
 # Different folds from the search, to reduce optimism in the comparison.
 COMPARISON_SEED = 2024
@@ -36,7 +36,7 @@ COMPARISON_SEED = 2024
 def load_tuned():
     files = sorted((RESULTS_DIR / "tuning").glob("*.json"))
     if len(files) != 5:
-        raise SystemExit("Run first: python src/tune.py")
+        raise SystemExit("Run first: python -m water_potability.tune")
     items = [json.loads(f.read_text(encoding="utf-8")) for f in files]
     return {i["model"]: build_tuned(i["model"], i["params"]) for i in items}
 

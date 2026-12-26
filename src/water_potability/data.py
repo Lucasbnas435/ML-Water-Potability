@@ -5,10 +5,10 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_PATH = ROOT / "src" / "dataset" / "water_potability.csv"
-MODELS_DIR = ROOT / "src" / "models"
-RESULTS_DIR = ROOT / "src" / "results"
-FIGURES_DIR = ROOT / "src" / "docs" / "figures"
+DATA_PATH = ROOT / "data" / "raw" / "water_potability.csv"
+MODELS_DIR = ROOT / "models"
+RESULTS_DIR = ROOT / "reports" / "results"
+FIGURES_DIR = ROOT / "reports" / "figures"
 
 TARGET = "Potability"
 FEATURES = [

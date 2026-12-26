@@ -1,6 +1,6 @@
 # Methodology
 
-This document explains the decisions behind the project. Results are in the [README](../../README.md) and the analyses in the [notebooks](../notebooks).
+This document explains the decisions behind the project. Results are in the [README](../README.md) and the analyses in the [notebooks](../notebooks).
 
 ## 1. Workflow
 
@@ -12,7 +12,7 @@ CSV ──> stratified 80/20 split (seed 42)
           └─ test (656) ──────────────────────────────────────> final evaluation <┘
 ```
 
-The test set is only scored at the end of `src/train.py`. The search, model selection and thresholds use the training set alone. General descriptive statistics (size, missing values, skewness) and an initial check of class differences covered the full dataset.
+The test set is only scored at the end of `python -m water_potability.train`. The search, model selection and thresholds use the training set alone. General descriptive statistics (size, missing values, skewness) and an initial check of class differences covered the full dataset.
 
 ## 2. Preventing data leakage
 
@@ -20,7 +20,7 @@ The test set is only scored at the end of `src/train.py`. The search, model sele
 |---|---|
 | Statistics computed with test data | Imputation and scaling inside the `Pipeline` |
 | Leakage between folds | The whole pipeline is refitted in each fold |
-| Hyperparameters chosen on the test set | `tune.py` uses only the training set |
+| Hyperparameters chosen on the test set | `tune` uses only the training set |
 | Threshold chosen on the test set | Set with out-of-fold training predictions |
 | SVM calibrated on data it has seen | Cross-validation inside the training data |
 | Model chosen by test results | Criterion fixed beforehand: highest mean cross-validated AUC |
@@ -32,7 +32,7 @@ Automated tests check that the split is disjoint and reproducible, that the impu
 | Model | Why it is included |
 |---|---|
 | Majority class | Lower bound for comparison |
-| Logistic regression | Checks for linear signal (there is none) |
+| Logistic regression | Checks for linear signal (none that is useful) |
 | QDA and quadratic logistic | Model variances and interactions, the signal found in the EDA |
 | SVM (RBF) | Smooth non-linear boundary |
 | RandomForest | Averages decorrelated trees; robust and captures interactions |
@@ -42,7 +42,7 @@ Automated tests check that the split is disjoint and reproducible, that the impu
 
 ### Hyperparameter search
 
-Random search with 25 combinations per model, 5 stratified folds and ROC AUC as the objective. Forests use 100 trees during the search and 300 in the final model. The search spaces are in `src/water_potability/models.py` and the selected values in `src/results/tuning/`.
+Random search with 25 combinations per model, 5 stratified folds and ROC AUC as the objective. Forests use 100 trees during the search and 300 in the final model. The search spaces are in `src/water_potability/models.py` and the selected values in `reports/results/tuning/`.
 
 Ensemble members were tuned on the same training set used for the comparison. Using different folds reduces, but does not eliminate, the optimism of that step.
 
@@ -70,12 +70,20 @@ Ensemble members were tuned on the same training set used for the comparison. Us
 ## 6. Performance ceiling
 
 - Very different models (QDA, SVM, forests, boosting) reach a similar level.
-- The learning curve nearly levels off: more samples like these would probably help little.
-- Changing the imputation strategy brought no clear gain.
+- The learning curve of the SVM nearly levels off: validation AUC rises from 0.614 with 314 samples to 0.700 with 1,799 and 0.702 with 2,096. More samples like these would probably help little.
+- Changing the imputation strategy of the SVM brought no clear gain: 0.702 with the median, 0.703 with iterative imputation and 0.698 with KNN.
+
+![Learning curve](../reports/figures/learning_curve_svm.png)
 
 This is evidence, not proof, of a ceiling near 0.70 AUC. Variables such as microbiological contamination, heavy metals, source and collection date would probably be more useful than new algorithms.
 
-## 7. Limitations
+## 7. Variable importance
+
+Importance is measured as the drop in ROC AUC when a variable is shuffled, on training samples the SVM did not see. `ph` (0.109) and `Sulfate` (0.104) lead, followed by `Hardness`, `Chloramines` and `Solids` (0.05 each). `Turbidity` and `Organic_carbon` contribute little (0.01 each). This describes the model, not a causal relationship.
+
+![Permutation importance](../reports/figures/permutation_importance.png)
+
+## 8. Limitations
 
 1. **Data origin.** Median dissolved solids are about 21,000 mg/L (palatability reference: up to 1,000), the correlation between solids and conductivity is 0.01, and almost all distributions are symmetric. This pattern is typical of synthetic data, although the source does not confirm it.
 2. **Undocumented label.** How potability was determined is unknown.

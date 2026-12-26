@@ -1,21 +1,16 @@
 """Guarantees against data leakage and basic behaviour checks."""
-import sys
-from pathlib import Path
-
+import joblib
 import numpy as np
 import pandas as pd
 import pytest
 from sklearn.model_selection import StratifiedKFold
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-import joblib
-from predict import predict
 from water_potability.data import FEATURES, MODELS_DIR, load_data, split_data
 from water_potability.evaluation import (
     best_threshold, metrics, out_of_fold_scores, scores, threshold_for_precision,
 )
 from water_potability.models import baseline_models, search_spaces
+from water_potability.predict import predict
 
 
 @pytest.fixture(scope="module")
